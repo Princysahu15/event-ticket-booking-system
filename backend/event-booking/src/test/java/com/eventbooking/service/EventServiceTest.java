@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +27,25 @@ class EventServiceTest {
 
     @InjectMocks
     private EventService eventService;
+    
+ // Test 9:
+    @Test
+    void createEvent_shouldRejectPastEvent() {
+        Event event = new Event();
+        event.setEventCode("EVT101");
+        event.setTicketPrice(new BigDecimal("500"));
+        event.setAvailableSeats(100);
+        event.setEventDateTime(LocalDateTime.now().minusDays(1));
+
+        when(eventRepository.existsByEventCode("EVT101"))
+                .thenReturn(false);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> eventService.createEvent(event));
+
+        verify(eventRepository, never()).save(any(Event.class));
+    }
+    
 
     // Test 1: Successfully create an event
     @Test
@@ -120,7 +140,7 @@ class EventServiceTest {
         verify(eventRepository, never()).save(any(Event.class));
     }
     
-
+ // Test 6: 
 @Test
 void getAllEvents_shouldReturnAllEvents() {
     Event event = new Event();
@@ -133,7 +153,7 @@ void getAllEvents_shouldReturnAllEvents() {
     assertSame(event, result.get(0));
     verify(eventRepository).findAll();
 }
-
+//Test 7: 
 @Test
 void getEventById_shouldReturnEventWhenFound() {
     Event event = new Event();
@@ -146,7 +166,7 @@ void getEventById_shouldReturnEventWhenFound() {
     assertSame(event, result);
     verify(eventRepository).findById(1L);
 }
-
+//Test 8: 
 @Test
 void getEventById_shouldThrowExceptionWhenNotFound() {
     when(eventRepository.findById(1L))
