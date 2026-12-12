@@ -28,6 +28,45 @@ class EventServiceTest {
     @InjectMocks
     private EventService eventService;
     
+    // Test 10:
+    @Test
+    void searchEvents_shouldSearchByName() {
+        Event event = new Event();
+
+        when(eventRepository.findByNameContainingIgnoreCase("Music"))
+                .thenReturn(List.of(event));
+
+        List<Event> result = eventService.searchEvents("Music", null);
+
+        assertEquals(1, result.size());
+        verify(eventRepository).findByNameContainingIgnoreCase("Music");
+    }
+    // Test 11:
+    @Test
+    void searchEvents_shouldFilterByCategory() {
+        Event event = new Event();
+
+        when(eventRepository.findByCategoryIgnoreCase("Concert"))
+                .thenReturn(List.of(event));
+
+        List<Event> result = eventService.searchEvents(null, "Concert");
+
+        assertEquals(1, result.size());
+        verify(eventRepository).findByCategoryIgnoreCase("Concert");
+    }
+    // Test 12:
+    @Test
+    void searchEvents_shouldReturnAllEventsWhenNoFilterProvided() {
+        Event event = new Event();
+
+        when(eventRepository.findAll()).thenReturn(List.of(event));
+
+        List<Event> result = eventService.searchEvents(null, null);
+
+        assertEquals(1, result.size());
+        verify(eventRepository).findAll();
+    }
+    
  // Test 9:
     @Test
     void createEvent_shouldRejectPastEvent() {

@@ -17,6 +17,12 @@ import lombok.RequiredArgsConstructor;
 public class EventService {
 
     private final EventRepository eventRepository;
+    
+    public List<Event> searchEvents(String name, String category) {
+        return List.of();
+    }
+    
+    
 
     public Event createEvent(Event event) {
 
