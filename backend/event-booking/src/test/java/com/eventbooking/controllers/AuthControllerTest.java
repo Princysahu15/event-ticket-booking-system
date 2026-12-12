@@ -43,6 +43,6 @@ class AuthControllerTest {
                         "password": "password123"
                     }
                     """))
-                .andExpect(status().isCreated());
+        .andExpect(status().isCreated());
     }
 }
