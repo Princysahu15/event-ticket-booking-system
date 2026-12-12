@@ -2,6 +2,7 @@
 package com.eventbooking.services;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
@@ -46,4 +47,19 @@ public class EventService {
         // 4. Save event
         return eventRepository.save(event);
     }
+    
+    
+    public List<Event> getAllEvents() {
+        return List.of();
+    }
+
+    public Event getEventById(Long id) {
+        return null;
+    }
+    
+    
+    
+    
+    
+    
 }

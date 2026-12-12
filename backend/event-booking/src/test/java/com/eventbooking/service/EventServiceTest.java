@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -117,4 +119,43 @@ class EventServiceTest {
 
         verify(eventRepository, never()).save(any(Event.class));
     }
+    
+
+@Test
+void getAllEvents_shouldReturnAllEvents() {
+    Event event = new Event();
+
+    when(eventRepository.findAll()).thenReturn(List.of(event));
+
+    List<Event> result = eventService.getAllEvents();
+
+    assertEquals(1, result.size());
+    assertSame(event, result.get(0));
+    verify(eventRepository).findAll();
+}
+
+@Test
+void getEventById_shouldReturnEventWhenFound() {
+    Event event = new Event();
+
+    when(eventRepository.findById(1L))
+            .thenReturn(Optional.of(event));
+
+    Event result = eventService.getEventById(1L);
+
+    assertSame(event, result);
+    verify(eventRepository).findById(1L);
+}
+
+@Test
+void getEventById_shouldThrowExceptionWhenNotFound() {
+    when(eventRepository.findById(1L))
+            .thenReturn(Optional.empty());
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> eventService.getEventById(1L)
+    );
+}
+
 }
