@@ -19,9 +19,23 @@ public class EventService {
     private final EventRepository eventRepository;
     
     public List<Event> searchEvents(String name, String category) {
-        return List.of();
+
+        if ((name == null || name.isBlank()) &&
+            (category == null || category.isBlank())) {
+            return eventRepository.findAll();
+        }
+
+        if (name == null || name.isBlank()) {
+            return eventRepository.findByCategoryIgnoreCase(category);
+        }
+
+        if (category == null || category.isBlank()) {
+            return eventRepository.findByNameContainingIgnoreCase(name);
+        }
+
+        return eventRepository
+                .findByNameContainingIgnoreCaseAndCategoryIgnoreCase(name, category);
     }
-    
     
 
     public Event createEvent(Event event) {
