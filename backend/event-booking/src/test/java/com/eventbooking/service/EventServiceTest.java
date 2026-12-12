@@ -56,6 +56,7 @@ class EventServiceTest {
         event.setName("Music Concert");
         event.setTicketPrice(new BigDecimal("500"));
         event.setAvailableSeats(100);
+        event.setEventDateTime(LocalDateTime.now().plusDays(5));
 
         when(eventRepository.existsByEventCode("EVT001"))
                 .thenReturn(false);

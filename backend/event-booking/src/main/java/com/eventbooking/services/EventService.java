@@ -2,6 +2,7 @@
 package com.eventbooking.services;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -33,6 +34,11 @@ public class EventService {
             throw new IllegalArgumentException(
                 "Ticket price must be greater than zero"
             );
+        }
+        //Event date and time are not in the past.
+        if (event.getEventDateTime() == null ||
+                event.getEventDateTime().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Event date must be in the future");
         }
 
         // 3. Validate available seats
