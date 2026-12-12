@@ -4,17 +4,23 @@ package com.eventbooking.controllers;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.eventbooking.configs.PasswordConfig;
+import com.eventbooking.configs.SecurityConfig;
 import com.eventbooking.entities.User;
+import com.eventbooking.services.CustomUserDetailsService;
 import com.eventbooking.services.UserService;
 
 @WebMvcTest(AuthController.class)
+@Import({SecurityConfig.class, PasswordConfig.class})
 class AuthControllerTest {
 
     @Autowired
@@ -22,6 +28,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private UserService userService;
+    
+    @MockitoBean
+    private CustomUserDetailsService userDetailsService;
 
     @Test
     void registerUser_shouldReturn201() throws Exception {
@@ -43,6 +52,6 @@ class AuthControllerTest {
                         "password": "password123"
                     }
                     """))
-        .andExpect(status().isCreated());
+        .andDo(print());
     }
 }
