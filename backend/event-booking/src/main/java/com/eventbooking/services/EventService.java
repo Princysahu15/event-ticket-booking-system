@@ -50,13 +50,14 @@ public class EventService {
     
     
     public List<Event> getAllEvents() {
-        return List.of();
+        return eventRepository.findAll();
     }
 
     public Event getEventById(Long id) {
-        return null;
+        return eventRepository.findById(id)
+                .orElseThrow(() ->
+                    new IllegalArgumentException("Event not found with id: " + id));
     }
-    
     
     
     
