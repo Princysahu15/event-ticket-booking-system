@@ -1,0 +1,25 @@
+
+# Java / Maven
+**/target/
+**/.mvn/wrapper/maven-wrapper.jar
+
+# STS / Eclipse
+.metadata/
+**/.metadata/
+**/.settings/
+**/.classpath
+**/.project
+**/.factorypath
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+**/application-local.properties
+
+# Logs
+*.log
+
+# Node
+node_modules/
+frontend/dist/

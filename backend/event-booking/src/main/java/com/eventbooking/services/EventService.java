@@ -1,0 +1,49 @@
+
+package com.eventbooking.services;
+
+import java.math.BigDecimal;
+
+import org.springframework.stereotype.Service;
+
+import com.eventbooking.entities.Event;
+import com.eventbooking.repositories.EventRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class EventService {
+
+    private final EventRepository eventRepository;
+
+    public Event createEvent(Event event) {
+
+        // 1. Check duplicate event code
+        if (eventRepository.existsByEventCode(event.getEventCode())) {
+            throw new IllegalArgumentException(
+                "Event code already exists"
+            );
+        }
+
+        // 2. Validate ticket price
+        if (event.getTicketPrice() == null ||
+            event.getTicketPrice().compareTo(BigDecimal.ZERO) <= 0) {
+
+            throw new IllegalArgumentException(
+                "Ticket price must be greater than zero"
+            );
+        }
+
+        // 3. Validate available seats
+        if (event.getAvailableSeats() == null ||
+            event.getAvailableSeats() < 0) {
+
+            throw new IllegalArgumentException(
+                "Available seats cannot be negative"
+            );
+        }
+
+        // 4. Save event
+        return eventRepository.save(event);
+    }
+}
