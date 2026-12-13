@@ -12,6 +12,8 @@ import com.eventbooking.repositories.EventRepository;
 
 import lombok.RequiredArgsConstructor;
 import java.util.UUID;
+import org.springframework.data.jpa.domain.Specification;
+import com.eventbooking.repositories.EventSpecifications;
 @Service
 @RequiredArgsConstructor
 public class EventService {
@@ -23,6 +25,40 @@ public class EventService {
                 .toString()
                 .substring(0, 8)
                 .toUpperCase();
+    }
+    
+    public List<Event> searchEvents(
+            String name,
+            String venue,
+            String category,
+            LocalDateTime startDate,
+            LocalDateTime endDate,
+            BigDecimal minPrice,
+            BigDecimal maxPrice) {
+
+        Specification<Event> spec = (root, query, cb) -> cb.conjunction();
+
+        if (hasText(name)) {
+            spec = spec.and(EventSpecifications.hasName(name));
+        }
+
+        if (hasText(venue)) {
+            spec = spec.and(EventSpecifications.hasVenue(venue));
+        }
+
+        if (hasText(category)) {
+            spec = spec.and(EventSpecifications.hasCategory(category));
+        }
+
+        if (startDate != null && endDate != null) {
+            spec = spec.and(EventSpecifications.hasDateRange(startDate, endDate));
+        }
+
+        if (minPrice != null && maxPrice != null) {
+            spec = spec.and(EventSpecifications.hasPriceRange(minPrice, maxPrice));
+        }
+
+        return eventRepository.findAll(spec);
     }
     
    public List<Event> searchEventsByPriceRange(

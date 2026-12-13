@@ -10,6 +10,9 @@ import com.eventbooking.services.EventService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import org.springframework.format.annotation.DateTimeFormat;
 @RestController
 @RequestMapping("/api/events")
 @RequiredArgsConstructor
@@ -49,9 +52,23 @@ public class EventController {
     public List<Event> searchEvents(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String venue,
-            @RequestParam(required = false) String category) {
+            @RequestParam(required = false) String category,
 
-        return eventService.searchEvents(name, venue, category);
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+            LocalDateTime startDate,
+
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+            LocalDateTime endDate,
+
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice) {
+
+        return eventService.searchEvents(
+                name, venue, category,
+                startDate, endDate,
+                minPrice, maxPrice);
     }
 
     // Create event
