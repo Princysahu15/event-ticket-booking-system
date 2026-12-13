@@ -18,7 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.eventbooking.entities.Event;
 import com.eventbooking.repositories.EventRepository;
 import com.eventbooking.services.EventService;
-
+import java.time.LocalDateTime;
 @ExtendWith(MockitoExtension.class)
 class EventServiceTest {
 
@@ -28,7 +28,26 @@ class EventServiceTest {
     @InjectMocks
     private EventService eventService;
     
-    
+
+@Test
+void shouldSearchEventsByDateRange() {
+    LocalDateTime startDate = LocalDateTime.of(2026, 12, 15, 0, 0);
+    LocalDateTime endDate = LocalDateTime.of(2026, 12, 20, 23, 59);
+
+    Event event = new Event();
+    event.setId(1L);
+    event.setName("Java Conference");
+    event.setEventDateTime(LocalDateTime.of(2026, 12, 17, 10, 0));
+
+    when(eventRepository.findByEventDateTimeBetween(startDate, endDate))
+            .thenReturn(List.of(event));
+
+    List<Event> result = eventService.searchEventsByDateRange(startDate, endDate);
+
+    assertEquals(1, result.size());
+    assertEquals(event.getEventDateTime(), result.get(0).getEventDateTime());
+}
+
     
     
     // Test 10:
