@@ -28,7 +28,28 @@ class EventServiceTest {
     @InjectMocks
     private EventService eventService;
     
+    @Test
+    void shouldSearchEventsByPriceRange() {
+        BigDecimal minPrice = new BigDecimal("100.00");
+        BigDecimal maxPrice = new BigDecimal("500.00");
 
+        Event event = new Event();
+        event.setId(1L);
+        event.setName("Java Conference");
+        event.setTicketPrice(new BigDecimal("250.00"));
+
+        when(eventRepository.findByTicketPriceBetween(minPrice, maxPrice))
+                .thenReturn(List.of(event));
+
+        List<Event> result =
+                eventService.searchEventsByPriceRange(minPrice, maxPrice);
+
+        assertEquals(1, result.size());
+        assertEquals(new BigDecimal("250.00"), result.get(0).getTicketPrice());
+    }
+    
+    
+    
 @Test
 void shouldSearchEventsByDateRange() {
     LocalDateTime startDate = LocalDateTime.of(2026, 12, 15, 0, 0);
