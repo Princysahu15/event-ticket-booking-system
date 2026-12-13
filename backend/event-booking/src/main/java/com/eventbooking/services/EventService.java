@@ -25,20 +25,29 @@ public class EventService {
                 .toUpperCase();
     }
     
-    public List<Event> searchEventsByDateRange(
-            LocalDateTime startDate,
-            LocalDateTime endDate) {
+   public List<Event> searchEventsByDateRange(
+        LocalDateTime startDate,
+        LocalDateTime endDate) {
 
-        if (startDate == null || endDate == null) {
-            throw new IllegalArgumentException("Start date and end date are required");
-        }
+    validateDateRange(startDate, endDate);
 
-        if (startDate.isAfter(endDate)) {
-            throw new IllegalArgumentException("Start date cannot be after end date");
-        }
+    return eventRepository.findByEventDateTimeBetween(startDate, endDate);
+}
 
-        return eventRepository.findByEventDateTimeBetween(startDate, endDate);
+private void validateDateRange(
+        LocalDateTime startDate,
+        LocalDateTime endDate) {
+
+    if (startDate == null || endDate == null) {
+        throw new IllegalArgumentException(
+                "Start date and end date are required");
     }
+
+    if (startDate.isAfter(endDate)) {
+        throw new IllegalArgumentException(
+                "Start date cannot be after end date");
+    }
+}
     
     
    
