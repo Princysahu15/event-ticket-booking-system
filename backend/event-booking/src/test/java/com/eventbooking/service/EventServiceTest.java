@@ -19,6 +19,9 @@ import com.eventbooking.entities.Event;
 import com.eventbooking.repositories.EventRepository;
 import com.eventbooking.services.EventService;
 import java.time.LocalDateTime;
+import com.eventbooking.entities.Booking;
+import com.eventbooking.repositories.BookingRepository;
+import org.mockito.Mockito;
 @ExtendWith(MockitoExtension.class)
 class EventServiceTest {
 
@@ -27,6 +30,33 @@ class EventServiceTest {
 
     @InjectMocks
     private EventService eventService;
+    
+    @Mock
+    private BookingRepository bookingRepository;
+    
+    @Test
+    void deleteEvent_shouldRejectDeletionWhenBookingsExist() {
+
+        Event event = new Event();
+        event.setId(1L);
+
+        Booking booking = new Booking();
+
+        Mockito.lenient()
+                .when(bookingRepository.findByEventId(1L))
+                .thenReturn(List.of(booking));
+
+        when(eventRepository.findById(1L))
+                .thenReturn(Optional.of(event));
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> eventService.deleteEvent(1L)
+        );
+
+        verify(eventRepository, never()).delete(any(Event.class));
+    }
+    
     
     @Test
     void shouldSearchEventsByPriceRange() {
