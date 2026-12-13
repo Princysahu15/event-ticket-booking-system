@@ -26,30 +26,37 @@ public class EventService {
     }
     
     
-    public List<Event> searchEvents(String name, String venue, String category) {
+   
+public List<Event> searchEvents(String name, String venue, String category) {
 
-        if ((name == null || name.isBlank()) &&
-            (venue == null || venue.isBlank()) &&
-            (category == null || category.isBlank())) {
-            return eventRepository.findAll();
-        }
+    boolean hasName = hasText(name);
+    boolean hasVenue = hasText(venue);
+    boolean hasCategory = hasText(category);
 
-        if ((name == null || name.isBlank()) &&
-            (category == null || category.isBlank())) {
-            return eventRepository.findByVenueContainingIgnoreCase(venue);
-        }
-
-        if (name == null || name.isBlank()) {
-            return eventRepository.findByCategoryIgnoreCase(category);
-        }
-
-        if (category == null || category.isBlank()) {
-            return eventRepository.findByNameContainingIgnoreCase(name);
-        }
-
-        return eventRepository
-                .findByNameContainingIgnoreCaseAndCategoryIgnoreCase(name, category);
+    if (!hasName && !hasVenue && !hasCategory) {
+        return eventRepository.findAll();
     }
+
+    if (!hasName && !hasCategory) {
+        return eventRepository.findByVenueContainingIgnoreCase(venue);
+    }
+
+    if (!hasName) {
+        return eventRepository.findByCategoryIgnoreCase(category);
+    }
+
+    if (!hasCategory) {
+        return eventRepository.findByNameContainingIgnoreCase(name);
+    }
+
+    return eventRepository
+            .findByNameContainingIgnoreCaseAndCategoryIgnoreCase(name, category);
+}
+
+private boolean hasText(String value) {
+    return value != null && !value.isBlank();
+}
+
 
     public Event createEvent(Event event) {
 
