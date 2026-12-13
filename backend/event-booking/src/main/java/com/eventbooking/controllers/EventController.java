@@ -9,7 +9,7 @@ import com.eventbooking.entities.Event;
 import com.eventbooking.services.EventService;
 
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.security.access.prepost.PreAuthorize;
 @RestController
 @RequestMapping("/api/events")
 @RequiredArgsConstructor
@@ -17,6 +17,21 @@ public class EventController {
 
     private final EventService eventService;
 
+
+	@PutMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
+	public Event updateEvent(@PathVariable Long id, @RequestBody Event event) {
+
+		return eventService.updateEvent(id, event);
+	}
+
+	@DeleteMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void deleteEvent(@PathVariable Long id) {
+		eventService.deleteEvent(id);
+	}
+    
     // Get all events
     @GetMapping
     public List<Event> getAllEvents() {
@@ -41,6 +56,7 @@ public class EventController {
     // Create event
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMIN')")
     public Event createEvent(@RequestBody Event event) {
         return eventService.createEvent(event);
     }

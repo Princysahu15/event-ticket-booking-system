@@ -16,7 +16,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.eventbooking.configs.PasswordConfig;
 import com.eventbooking.configs.SecurityConfig;
 import com.eventbooking.entities.User;
+import com.eventbooking.services.AuthService;
 import com.eventbooking.services.CustomUserDetailsService;
+import com.eventbooking.services.JwtService;
 import com.eventbooking.services.UserService;
 
 @WebMvcTest(AuthController.class)
@@ -31,6 +33,12 @@ class AuthControllerTest {
     
     @MockitoBean
     private CustomUserDetailsService userDetailsService;
+    
+    @MockitoBean
+    private JwtService jwtService;
+    
+    @MockitoBean
+    private AuthService authService;
 
     @Test
     void registerUser_shouldReturn201() throws Exception {

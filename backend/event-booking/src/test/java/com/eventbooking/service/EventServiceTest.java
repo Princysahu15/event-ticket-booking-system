@@ -76,8 +76,7 @@ class EventServiceTest {
         event.setAvailableSeats(100);
         event.setEventDateTime(LocalDateTime.now().minusDays(1));
 
-        when(eventRepository.existsByEventCode("EVT101"))
-                .thenReturn(false);
+       
 
         assertThrows(IllegalArgumentException.class,
                 () -> eventService.createEvent(event));
@@ -97,34 +96,34 @@ class EventServiceTest {
         event.setAvailableSeats(100);
         event.setEventDateTime(LocalDateTime.now().plusDays(5));
 
-        when(eventRepository.existsByEventCode("EVT001"))
-                .thenReturn(false);
+    
 
         when(eventRepository.save(event)).thenReturn(event);
 
         Event savedEvent = eventService.createEvent(event);
 
         assertNotNull(savedEvent);
-        assertEquals("EVT001", savedEvent.getEventCode());
+        assertNotNull(savedEvent.getEventCode());
+        assertTrue(savedEvent.getEventCode().startsWith("EVT-"));
 
         verify(eventRepository).save(event);
     }
 
-    // Test 2: Reject duplicate event code
-    @Test
-    void shouldRejectDuplicateEventCode() {
-
-        Event event = new Event();
-        event.setEventCode("EVT001");
-
-        when(eventRepository.existsByEventCode("EVT001"))
-                .thenReturn(true);
-
-        assertThrows(IllegalArgumentException.class,
-                () -> eventService.createEvent(event));
-
-        verify(eventRepository, never()).save(any(Event.class));
-    }
+//    // Test 2: Reject duplicate event code
+//    @Test
+//    void shouldRejectDuplicateEventCode() {
+//
+//        Event event = new Event();
+//        event.setEventCode("EVT001");
+//
+//        when(eventRepository.existsByEventCode("EVT001"))
+//                .thenReturn(true);
+//
+//        assertThrows(IllegalArgumentException.class,
+//                () -> eventService.createEvent(event));
+//
+//        verify(eventRepository, never()).save(any(Event.class));
+//    }
 
     // Test 3: Reject zero ticket price
     @Test
@@ -135,9 +134,7 @@ class EventServiceTest {
         event.setTicketPrice(BigDecimal.ZERO);
         event.setAvailableSeats(100);
 
-        when(eventRepository.existsByEventCode("EVT002"))
-                .thenReturn(false);
-
+       
         assertThrows(IllegalArgumentException.class,
                 () -> eventService.createEvent(event));
 
@@ -153,8 +150,7 @@ class EventServiceTest {
         event.setTicketPrice(new BigDecimal("-100"));
         event.setAvailableSeats(100);
 
-        when(eventRepository.existsByEventCode("EVT003"))
-                .thenReturn(false);
+       
 
         assertThrows(IllegalArgumentException.class,
                 () -> eventService.createEvent(event));
@@ -171,8 +167,7 @@ class EventServiceTest {
         event.setTicketPrice(new BigDecimal("500"));
         event.setAvailableSeats(-5);
 
-        when(eventRepository.existsByEventCode("EVT004"))
-                .thenReturn(false);
+        
 
         assertThrows(IllegalArgumentException.class,
                 () -> eventService.createEvent(event));

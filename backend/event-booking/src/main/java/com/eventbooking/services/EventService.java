@@ -11,12 +11,20 @@ import com.eventbooking.entities.Event;
 import com.eventbooking.repositories.EventRepository;
 
 import lombok.RequiredArgsConstructor;
-
+import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class EventService {
 
     private final EventRepository eventRepository;
+    
+    private String generateEventCode() {
+        return "EVT-" + UUID.randomUUID()
+                .toString()
+                .substring(0, 8)
+                .toUpperCase();
+    }
+    
     
     public List<Event> searchEvents(String name, String category) {
 
@@ -40,12 +48,9 @@ public class EventService {
 
     public Event createEvent(Event event) {
 
-        // 1. Check duplicate event code
-        if (eventRepository.existsByEventCode(event.getEventCode())) {
-            throw new IllegalArgumentException(
-                "Event code already exists"
-            );
-        }
+    	 // Generate unique event code automatically
+        event.setEventCode(generateEventCode());
+       
 
         // 2. Validate ticket price
         if (event.getTicketPrice() == null ||
@@ -74,7 +79,59 @@ public class EventService {
         return eventRepository.save(event);
     }
     
-    
+
+public Event updateEvent(Long id, Event updatedEvent) {
+
+    // Check whether the event exists
+    Event existingEvent = eventRepository.findById(id)
+            .orElseThrow(() ->
+                new IllegalArgumentException("Event not found with id: " + id));
+
+    // Validate ticket price
+    if (updatedEvent.getTicketPrice() == null ||
+        updatedEvent.getTicketPrice().compareTo(BigDecimal.ZERO) <= 0) {
+        throw new IllegalArgumentException(
+                "Ticket price must be greater than zero");
+    }
+
+    // Validate event date
+    if (updatedEvent.getEventDateTime() == null ||
+        updatedEvent.getEventDateTime().isBefore(LocalDateTime.now())) {
+        throw new IllegalArgumentException(
+                "Event date must be in the future");
+    }
+
+    // Validate available seats
+    if (updatedEvent.getAvailableSeats() == null ||
+        updatedEvent.getAvailableSeats() < 0) {
+        throw new IllegalArgumentException(
+                "Available seats cannot be negative");
+    }
+
+    // Update event details
+    existingEvent.setName(updatedEvent.getName());
+    existingEvent.setCategory(updatedEvent.getCategory());
+    existingEvent.setVenue(updatedEvent.getVenue());
+    existingEvent.setEventDateTime(updatedEvent.getEventDateTime());
+    existingEvent.setTicketPrice(updatedEvent.getTicketPrice());
+    existingEvent.setAvailableSeats(updatedEvent.getAvailableSeats());
+
+    // Save updated event
+    return eventRepository.save(existingEvent);
+}
+
+public void deleteEvent(Long id) {
+
+    Event event = eventRepository.findById(id)
+            .orElseThrow(() ->
+                new IllegalArgumentException("Event not found with id: " + id));
+
+    eventRepository.delete(event);
+}
+
+
+
+
     public List<Event> getAllEvents() {
         return eventRepository.findAll();
     }

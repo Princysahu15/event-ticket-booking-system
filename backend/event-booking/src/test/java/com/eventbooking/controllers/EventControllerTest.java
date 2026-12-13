@@ -19,6 +19,7 @@ import com.eventbooking.configs.SecurityConfig;
 import com.eventbooking.configs.PasswordConfig;
 import com.eventbooking.entities.Event;
 import com.eventbooking.services.EventService;
+import com.eventbooking.services.JwtService;
 import com.eventbooking.services.CustomUserDetailsService;
 
 @WebMvcTest(EventController.class)
@@ -33,6 +34,9 @@ class EventControllerTest {
 
     @MockitoBean
     private CustomUserDetailsService userDetailsService;
+    
+    @MockitoBean
+    private JwtService jwtService;
 
     @Test
     void getAllEvents_shouldReturn200() throws Exception {
