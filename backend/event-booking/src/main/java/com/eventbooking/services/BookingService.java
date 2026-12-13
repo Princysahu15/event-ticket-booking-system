@@ -29,6 +29,7 @@ public class BookingService {
 	private final EventRepository eventRepository;
 	private final UserRepository userRepository;
 
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
 	public List<AdminBookingResponse> getAllBookings() {
 
 	    return bookingRepository.findAll()

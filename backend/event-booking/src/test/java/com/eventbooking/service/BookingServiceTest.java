@@ -21,7 +21,8 @@ import com.eventbooking.repositories.BookingRepository;
 import com.eventbooking.repositories.EventRepository;
 import com.eventbooking.repositories.UserRepository;
 import com.eventbooking.services.BookingService;
-
+import java.util.Comparator;
+import com.eventbooking.dtos.AdminBookingResponse;
 @ExtendWith(MockitoExtension.class)
 class BookingServiceTest {
 
@@ -379,6 +380,84 @@ class BookingServiceTest {
 
         verify(bookingRepository, times(1)).findByUserId(1L);
     }
+    
+
+@Test
+void shouldGetAllBookingsWithCustomerAndEventDetails() {
+
+    User user = new User();
+    user.setId(1L);
+    user.setName("Princy");
+    user.setEmail("princy@example.com");
+
+    Event event = new Event();
+    event.setId(2L);
+    event.setName("Java Conference");
+
+    Booking booking = new Booking();
+    booking.setId(10L);
+    booking.setUser(user);
+    booking.setEvent(event);
+    booking.setTickets(2);
+    booking.setTotalPrice(new BigDecimal("1000.00"));
+    booking.setBookingTime(LocalDateTime.of(2026, 12, 13, 10, 0));
+    booking.setStatus(BookingStatus.CONFIRMED);
+
+    when(bookingRepository.findAll())
+            .thenReturn(List.of(booking));
+
+    List<AdminBookingResponse> result = bookingService.getAllBookings();
+
+    assertEquals(1, result.size());
+    assertEquals(10L, result.get(0).bookingId());
+    assertEquals("Princy", result.get(0).customerName());
+    assertEquals("princy@example.com", result.get(0).customerEmail());
+    assertEquals("Java Conference", result.get(0).eventName());
+    assertEquals(2, result.get(0).tickets());
+    assertEquals(BookingStatus.CONFIRMED, result.get(0).status());
+
+    verify(bookingRepository).findAll();
+}
+
+@Test
+void shouldReturnBookingsNewestFirst() {
+    User user = new User();
+    user.setId(1L);
+    user.setName("Test User");
+    user.setEmail("test@example.com");
+
+    Event event = new Event();
+    event.setId(1L);
+    event.setName("Java Conference");
+
+    Booking olderBooking = new Booking();
+    olderBooking.setId(1L);
+    olderBooking.setUser(user);
+    olderBooking.setEvent(event);
+    olderBooking.setTickets(1);
+    olderBooking.setTotalPrice(new BigDecimal("500.00"));
+    olderBooking.setBookingTime(LocalDateTime.of(2026, 12, 12, 10, 0));
+    olderBooking.setStatus(BookingStatus.CONFIRMED);
+
+    Booking newerBooking = new Booking();
+    newerBooking.setId(2L);
+    newerBooking.setUser(user);
+    newerBooking.setEvent(event);
+    newerBooking.setTickets(2);
+    newerBooking.setTotalPrice(new BigDecimal("1000.00"));
+    newerBooking.setBookingTime(LocalDateTime.of(2026, 12, 13, 10, 0));
+    newerBooking.setStatus(BookingStatus.CONFIRMED);
+
+    when(bookingRepository.findAll())
+            .thenReturn(List.of(olderBooking, newerBooking));
+
+    List<AdminBookingResponse> result = bookingService.getAllBookings();
+
+    assertEquals(2, result.size());
+    assertEquals(2L, result.get(0).bookingId());
+    assertEquals(1L, result.get(1).bookingId());
+}
+
 }
 
 
