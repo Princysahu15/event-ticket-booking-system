@@ -26,11 +26,17 @@ public class EventService {
     }
     
     
-    public List<Event> searchEvents(String name, String category) {
+    public List<Event> searchEvents(String name, String venue, String category) {
+
+        if ((name == null || name.isBlank()) &&
+            (venue == null || venue.isBlank()) &&
+            (category == null || category.isBlank())) {
+            return eventRepository.findAll();
+        }
 
         if ((name == null || name.isBlank()) &&
             (category == null || category.isBlank())) {
-            return eventRepository.findAll();
+            return eventRepository.findByVenueContainingIgnoreCase(venue);
         }
 
         if (name == null || name.isBlank()) {
@@ -44,7 +50,6 @@ public class EventService {
         return eventRepository
                 .findByNameContainingIgnoreCaseAndCategoryIgnoreCase(name, category);
     }
-    
 
     public Event createEvent(Event event) {
 

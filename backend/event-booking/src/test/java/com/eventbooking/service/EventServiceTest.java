@@ -28,6 +28,9 @@ class EventServiceTest {
     @InjectMocks
     private EventService eventService;
     
+    
+    
+    
     // Test 10:
     @Test
     void searchEvents_shouldSearchByName() {
@@ -36,7 +39,7 @@ class EventServiceTest {
         when(eventRepository.findByNameContainingIgnoreCase("Music"))
                 .thenReturn(List.of(event));
 
-        List<Event> result = eventService.searchEvents("Music", null);
+        List<Event> result = eventService.searchEvents("Music", null,null);
 
         assertEquals(1, result.size());
         verify(eventRepository).findByNameContainingIgnoreCase("Music");
@@ -49,7 +52,7 @@ class EventServiceTest {
         when(eventRepository.findByCategoryIgnoreCase("Concert"))
                 .thenReturn(List.of(event));
 
-        List<Event> result = eventService.searchEvents(null, "Concert");
+        List<Event> result = eventService.searchEvents(null,null, "Concert");
 
         assertEquals(1, result.size());
         verify(eventRepository).findByCategoryIgnoreCase("Concert");
@@ -61,7 +64,7 @@ class EventServiceTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(event));
 
-        List<Event> result = eventService.searchEvents(null, null);
+        List<Event> result = eventService.searchEvents(null,null, null);
 
         assertEquals(1, result.size());
         verify(eventRepository).findAll();
