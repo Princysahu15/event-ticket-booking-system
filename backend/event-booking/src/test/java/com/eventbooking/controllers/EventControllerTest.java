@@ -21,7 +21,8 @@ import com.eventbooking.entities.Event;
 import com.eventbooking.services.EventService;
 import com.eventbooking.services.JwtService;
 import com.eventbooking.services.CustomUserDetailsService;
-
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 @WebMvcTest(EventController.class)
 @Import({SecurityConfig.class, PasswordConfig.class})
 class EventControllerTest {
@@ -38,6 +39,47 @@ class EventControllerTest {
     @MockitoBean
     private JwtService jwtService;
 
+    @Test
+    void searchEvents_shouldPassAllFiltersToService() throws Exception {
+
+        mockMvc.perform(get("/api/events/search")
+                .header("Authorization", "Bearer test-token")
+                .param("name", "Java")
+                .param("venue", "Jabalpur")
+                .param("category", "Conference")
+                .param("startDate", "2026-12-15T00:00:00")
+                .param("endDate", "2026-12-20T23:59:59")
+                .param("minPrice", "100")
+                .param("maxPrice", "500"));
+
+        verify(eventService).searchEvents(
+                "Java",
+                "Jabalpur",
+                "Conference",
+                LocalDateTime.parse("2026-12-15T00:00:00"),
+                LocalDateTime.parse("2026-12-20T23:59:59"),
+                new BigDecimal("100"),
+                new BigDecimal("500")
+        );
+    }
+    
+    
+@Test
+void searchEvents_shouldAcceptAllFilters() throws Exception {
+
+    mockMvc.perform(get("/api/events/search")
+            .param("name", "Java")
+            .param("venue", "Jabalpur")
+            .param("category", "Conference")
+            .param("startDate", "2026-12-15T00:00:00")
+            .param("endDate", "2026-12-20T23:59:59")
+            .param("minPrice", "100")
+            .param("maxPrice", "500"))
+            .andExpect(status().isUnauthorized());
+}
+
+    
+    
     @Test
     void getAllEvents_shouldReturn200() throws Exception {
 
