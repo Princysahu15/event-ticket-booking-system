@@ -18,6 +18,8 @@ import com.eventbooking.entities.BookingStatus;
 import com.eventbooking.entities.Event;
 import com.eventbooking.entities.User;
 import lombok.RequiredArgsConstructor;
+import java.util.Comparator;
+import com.eventbooking.dtos.AdminBookingResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +29,28 @@ public class BookingService {
 	private final EventRepository eventRepository;
 	private final UserRepository userRepository;
 
+	public List<AdminBookingResponse> getAllBookings() {
+
+	    return bookingRepository.findAll()
+	            .stream()
+	            .sorted(Comparator.comparing(
+	                    Booking::getBookingTime,
+	                    Comparator.nullsLast(Comparator.reverseOrder())
+	            ))
+	            .map(booking -> new AdminBookingResponse(
+	                    booking.getId(),
+	                    booking.getUser().getName(),
+	                    booking.getUser().getEmail(),
+	                    booking.getEvent().getName(),
+	                    booking.getTickets(),
+	                    booking.getTotalPrice(),
+	                    booking.getBookingTime(),
+	                    booking.getStatus()
+	            ))
+	            .toList();
+	}
+	
+	
 	@Transactional
 	public Event addSeats(Long eventId, Integer seats) {
 

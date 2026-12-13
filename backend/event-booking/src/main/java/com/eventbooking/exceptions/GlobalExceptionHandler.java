@@ -7,9 +7,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
+import org.springframework.security.authorization.AuthorizationDeniedException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+	
+	@ExceptionHandler(AuthorizationDeniedException.class)
+	public ResponseEntity<Map<String, String>> handleAuthorizationDeniedException(
+	        AuthorizationDeniedException exception) {
+
+	    return buildResponse(
+	            HttpStatus.FORBIDDEN,
+	            "You do not have permission to access this resource."
+	    );
+	}
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleIllegalArgumentException(

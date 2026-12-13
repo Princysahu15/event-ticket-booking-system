@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import com.eventbooking.dtos.AdminBookingResponse;
 import com.eventbooking.entities.Booking;
 import com.eventbooking.entities.Event;
 
@@ -28,6 +29,14 @@ public class BookingController {
     private final BookingService bookingService;
     private final UserRepository userRepository;
 
+    @GetMapping("/api/bookings/admin/all")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<AdminBookingResponse> getAllBookings() {
+
+        return bookingService.getAllBookings();
+    }
+    
+    
     @PostMapping("/api/bookings/{id}/cancel")
     public Booking cancelBooking(
             @PathVariable Long id,
