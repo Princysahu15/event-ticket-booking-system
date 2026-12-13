@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import com.eventbooking.entities.Event;
-
+import java.time.LocalDateTime;
 public interface EventRepository extends JpaRepository<Event, Long> {
 
     Optional<Event> findByEventCode(String eventCode);
@@ -21,7 +21,10 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     
     List<Event> findByVenueContainingIgnoreCase(String venue);
     
-    
+    List<Event> findByEventDateTimeBetween(
+            LocalDateTime startDate,
+            LocalDateTime endDate
+    );
     
     
     
