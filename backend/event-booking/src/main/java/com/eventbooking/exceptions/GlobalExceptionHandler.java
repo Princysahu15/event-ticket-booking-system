@@ -15,25 +15,31 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleIllegalArgumentException(
             IllegalArgumentException exception) {
 
-        Map<String, String> response = Map.of(
-                "message", exception.getMessage()
-        );
-
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(response);
+        return buildResponse(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, String>> handleIllegalStateException(
             IllegalStateException exception) {
 
-        Map<String, String> response = Map.of(
-                "message", exception.getMessage()
+        return buildResponse(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, String>> handleUnexpectedException(
+            Exception exception) {
+
+        return buildResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Something went wrong. Please try again later."
         );
+    }
+
+    private ResponseEntity<Map<String, String>> buildResponse(
+            HttpStatus status, String message) {
 
         return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(response);
+                .status(status)
+                .body(Map.of("message", message));
     }
 }
