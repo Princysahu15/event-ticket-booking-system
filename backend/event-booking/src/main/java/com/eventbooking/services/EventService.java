@@ -24,15 +24,36 @@ public class EventService {
                 .substring(0, 8)
                 .toUpperCase();
     }
+    public List<Event> searchEventsByPriceRange(
+            BigDecimal minPrice,
+            BigDecimal maxPrice) {
+
+        if (minPrice == null || maxPrice == null) {
+            throw new IllegalArgumentException(
+                    "Minimum and maximum prices are required");
+        }
+
+        if (minPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                    "Minimum price cannot be negative");
+        }
+
+        if (minPrice.compareTo(maxPrice) > 0) {
+            throw new IllegalArgumentException(
+                    "Minimum price cannot exceed maximum price");
+        }
+
+        return eventRepository.findByTicketPriceBetween(minPrice, maxPrice);
+    } 
     
-   public List<Event> searchEventsByDateRange(
-        LocalDateTime startDate,
-        LocalDateTime endDate) {
+    
+    
+	public List<Event> searchEventsByDateRange(LocalDateTime startDate, LocalDateTime endDate) {
 
-    validateDateRange(startDate, endDate);
+		validateDateRange(startDate, endDate);
 
-    return eventRepository.findByEventDateTimeBetween(startDate, endDate);
-}
+		return eventRepository.findByEventDateTimeBetween(startDate, endDate);
+	}
 
 private void validateDateRange(
         LocalDateTime startDate,
