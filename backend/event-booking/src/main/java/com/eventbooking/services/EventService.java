@@ -14,11 +14,14 @@ import lombok.RequiredArgsConstructor;
 import java.util.UUID;
 import org.springframework.data.jpa.domain.Specification;
 import com.eventbooking.repositories.EventSpecifications;
+import com.eventbooking.repositories.BookingRepository;
 @Service
 @RequiredArgsConstructor
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final BookingRepository bookingRepository;
+    
     
     private String generateEventCode() {
         return "EVT-" + UUID.randomUUID()
@@ -227,9 +230,13 @@ public void deleteEvent(Long id) {
             .orElseThrow(() ->
                 new IllegalArgumentException("Event not found with id: " + id));
 
+    if (!bookingRepository.findByEventId(id).isEmpty()) {
+        throw new IllegalStateException(
+                "Cannot delete event because bookings already exist");
+    }
+
     eventRepository.delete(event);
 }
-
 
 
 
